@@ -2,7 +2,7 @@
    Každé uložení je jeden zápis do úložiště GitHub, takže se dá vrátit zpět. */
 {
   const { esc, cislo, popisek, zapis, nacti } = window.S;
-  const D = window.SLOVNIK, V = window.VIDEO, $ = id => document.getElementById(id);
+  const D = window.SLOVNIK, V = window.VIDEO, H = window.HESLO, $ = id => document.getElementById(id);
   const SEKCE = { brousene: 'Facetované kameny', mikro: 'Makro a mikro', vyrobky: 'Výrobky z kamenů', nabrusy: 'Nábrusy', ostatni: 'Ostatní brusy', sbirka: 'Sbírka' };
   const repo = 'martinriha223-a11y/stonehunter'; // kam se ukládá; heslo majitele je přístupový klíč k tomuto úložišti
   let O = window.OBSAH, klic = '', nove = [], kolik = 30, bezi = false;
@@ -203,10 +203,10 @@
     return s.match(/^(?:https?:\/\/)?(?:[\w-]+\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})(?![\w-])/)?.[1] || null;
   };
 
-  const pracuj = async (prace, potom) => {
+  const pracuj = async (prace, potom, hotovo = 'Uloženo. Na webu se změna objeví během několika minut.') => {
     if (bezi) return;
     zamkni(true, true); hlas('Ukládám…');
-    try { await prace(); potom?.(); hlas('Uloženo. Na webu se změna objeví během několika minut.', 'ok'); }
+    try { await prace(); potom?.(); hlas(hotovo, 'ok'); }
     catch (e) { console.error(e); hlas(chybou(e), 'chyba'); }
     zamkni(false); kresliSeznam();
   };
@@ -269,7 +269,8 @@
   };
 
   /* ---------- ovládání ---------- */
-  const doPrace = () => {
+  const doPrace = spravce => {
+    $('nastav-heslo').hidden = !spravce;
     $('prihlaseni').hidden = true; $('prace').hidden = false;
     $('dl-kameny').innerHTML = Object.keys(D.kameny).map(k => `<option value="${esc(k)}">`).join('');
     $('dl-puvod').innerHTML = [...new Set([...O.fotky.flatMap(f => (f.kameny || []).map(k => k.puvod)), ...Object.keys(D.zeme)])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'cs')).map(k => `<option value="${esc(k)}">`).join('');
@@ -277,12 +278,36 @@
   };
   const naPrihlaseni = t => { $('prihlaseni').hidden = false; $('prace').hidden = true; $('prihl-chyba').textContent = t || ''; };
 
+  const klicZHesla = async heslo => {
+    if (!window.crypto?.subtle) throw V.nase('Otevřete Správu přes zabezpečenou adresu, která začíná https://.');
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/sprava/heslo.json`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (r.status === 404) throw V.nase('Heslo ještě není nastavené. Požádejte o to správce webu.');
+    if (!r.ok) throw V.nase('Přihlášení se teď nepovedlo. Zkuste to prosím za chvíli.');
+    const k = await H.odemkni(await r.text(), heslo);
+    if (!k) throw V.nase('Heslo nesouhlasí. Pozor na velká a malá písmena.');
+    return k;
+  };
+  // nastavení hesla vidí jen ten, kdo se přihlásil přímo klíčem z GitHubu
+  $('f-heslo').onsubmit = async e => {
+    e.preventDefault();
+    const a = $('heslo1').value.trim(), ch = $('heslo-chyba'); ch.textContent = '';
+    if (a.length < 12) { ch.textContent = 'Heslo musí mít aspoň 12 znaků.'; return; }
+    if (a !== $('heslo2').value.trim()) { ch.textContent = 'Hesla se neshodují.'; return; }
+    await pracuj(async () => {
+      const text = await H.zamkni(klic, a);
+      await uloz(() => {}, [{ cesta: 'sprava/heslo.json', blob: new Blob([text], { type: 'application/json' }) }], [], 'Správa: heslo majitele');
+    }, () => { $('f-heslo').reset(); }, 'Heslo je nastavené. Odhlaste se a vyzkoušejte ho.');
+  };
   $('f-prihl').onsubmit = async e => {
     e.preventDefault();
-    klic = $('klic').value.trim();
-    $('prihl-chyba').textContent = '';
-    try { O = (await stavUloziste()).obsah; localStorage.setItem('sprava', JSON.stringify({ klic })); doPrace(); }
-    catch (x) { naPrihlaseni(chybou(x)); }
+    const zadane = $('klic').value.trim(), b = $('f-prihl').querySelector('button');
+    $('prihl-chyba').textContent = ''; b.disabled = true; b.textContent = 'Ověřuji…';
+    try {
+      const spravce = H.jeKlic(zadane);
+      klic = spravce ? zadane : await klicZHesla(zadane);
+      O = (await stavUloziste()).obsah; localStorage.setItem('sprava', JSON.stringify({ klic, spravce })); $('klic').value = ''; doPrace(spravce);
+    } catch (x) { naPrihlaseni(chybou(x)); }
+    b.disabled = false; b.textContent = 'Přihlásit';
   };
   $('odhlasit').onclick = () => { if (confirm('Opravdu odhlásit? Příště bude potřeba znovu zadat heslo.')) { localStorage.removeItem('sprava'); location.reload(); } };
   $('znovu').onclick = () => location.reload();
@@ -332,8 +357,8 @@
   (async () => {
     let u = null; try { u = JSON.parse(localStorage.getItem('sprava')); } catch {}
     if (!u) return naPrihlaseni();
-    ({ klic } = u);
-    try { O = (await stavUloziste()).obsah; doPrace(); }
+    klic = u.klic;
+    try { O = (await stavUloziste()).obsah; doPrace(u.spravce); }
     catch (e) { if ([401, 403, 404].includes(e.status)) naPrihlaseni(chybou(e)); else $('spojeni').hidden = false; }
   })();
 }

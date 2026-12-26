@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../ikona.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../pismo/pismo.css">
-<link rel="stylesheet" href="sprava.css">
+<link rel="stylesheet" href="../pismo/pismo.css?v=20261226-3">
+<link rel="stylesheet" href="sprava.css?v=20261226-3">
 </head>
 <body>
 <header><strong>Správa webu</strong><a href="../index.html">Zpět na web</a></header>
@@ -50,15 +50,26 @@
   <label class="hledani">Hledat <input id="hledat" type="search" placeholder="např. citrín Bobrůvka" autocomplete="off"></label>
   <div id="seznam"></div>
   <button id="dalsi" hidden>Ukázat další</button>
+  <section id="nastav-heslo" hidden>
+    <h2>Heslo pro majitele</h2>
+    <p>Tímto heslem se bude majitel přihlašovat na každém počítači. Aspoň 12 znaků, bezpečnější je několik slov za sebou.</p>
+    <form id="f-heslo">
+      <label>Nové heslo <input id="heslo1" type="password" autocomplete="new-password" required></label>
+      <label>Ještě jednou <input id="heslo2" type="password" autocomplete="new-password" required></label>
+      <p id="heslo-chyba" class="chyba" role="alert"></p>
+      <button class="hlavni">Nastavit heslo</button>
+    </form>
+  </section>
   <p class="konec"><button id="odhlasit">Odhlásit tento počítač</button></p>
 </main>
 
 <datalist id="dl-kameny"></datalist>
 <datalist id="dl-puvod"></datalist>
-<script src="../slovnik.js"></script>
-<script src="../spolecne.js"></script>
+<script src="../slovnik.js?v=20261226-3"></script>
+<script src="../spolecne.js?v=20261226-3"></script>
 <script src="../data/obsah.js"></script>
-<script src="video.js"></script>
-<script src="sprava.js"></script>
+<script src="video.js?v=20261226-3"></script>
+<script src="heslo.js?v=20261226-3"></script>
+<script src="sprava.js?v=20261226-3"></script>
 </body>
 </html>
