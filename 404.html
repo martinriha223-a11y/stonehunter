@@ -8,7 +8,10 @@
 // staré adresy z původního webu vedou na odpovídající stránku nového
 const stare = { 'facetovane-kameny': 'brousene', 'sbirkove-kameny': 'sbirka', 'mikro-a-makrofotografie-kamenu': 'mikro', 'nabrusy-kamenu': 'nabrusy', 'ostatni': 'nabrusy', 'kopie-z-ostatni': 'vyrobky', 'sluzby2': 'sluzby', 'kontaktujte-me': 'sluzby', 'sluzby': '' };
 const kus = location.pathname.split('/').filter(Boolean).pop();
-if (kus in stare) location.replace('/#/' + stare[kus]);
+// na zkušební adrese github.io leží web v podsložce, na vlastní doméně v kořeni
+const koren = location.hostname.endsWith('.github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/';
+if (kus in stare) location.replace(koren + '#/' + stare[kus]);
+document.addEventListener('DOMContentLoaded', () => { document.querySelector('a').href = koren; });
 </script>
 <style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#1a191c;color:#f1eeea;font:20px/1.5 system-ui,sans-serif}a{color:#8fd8dc}</style>
 </head>
