@@ -14,12 +14,12 @@
 
 <main id="prihlaseni" hidden>
   <h1>Přihlášení majitele</h1>
-  <p>Vyplňuje se jen jednou na každém počítači.</p>
+  <p>Heslo stačí zadat jednou, tento počítač si ho zapamatuje.</p>
   <form id="f-prihl">
-    <label>Název úložiště <input id="repo" placeholder="uzivatel/stonehunter" autocomplete="off" required></label>
-    <label>Přístupový klíč <input id="klic" type="password" autocomplete="off" required></label>
+    <input type="text" name="username" value="stonehunter" autocomplete="username" hidden>
+    <label>Heslo <input id="klic" type="password" autocomplete="current-password" required></label>
     <p id="prihl-chyba" class="chyba" role="alert"></p>
-    <button class="hlavni">Pokračovat</button>
+    <button class="hlavni">Přihlásit</button>
   </form>
 </main>
 

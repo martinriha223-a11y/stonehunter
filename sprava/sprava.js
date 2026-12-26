@@ -4,7 +4,8 @@
   const { esc, cislo, popisek, zapis, nacti } = window.S;
   const D = window.SLOVNIK, $ = id => document.getElementById(id);
   const SEKCE = { brousene: 'Facetované kameny', mikro: 'Makro a mikro', vyrobky: 'Výrobky z kamenů', nabrusy: 'Nábrusy', ostatni: 'Ostatní brusy', sbirka: 'Sbírka' };
-  let O = window.OBSAH, repo = '', klic = '', nove = [], kolik = 30, bezi = false;
+  const repo = 'martinriha223-a11y/stonehunter'; // kam se ukládá; heslo majitele je přístupový klíč k tomuto úložišti
+  let O = window.OBSAH, klic = '', nove = [], kolik = 30, bezi = false;
   const nahledy = {}; // náhledy právě přidaných fotek, než se objeví na webu
 
   /* ---------- GitHub ---------- */
@@ -46,8 +47,8 @@
     }
   };
 
-  const chybou = e => e.status === 401 ? 'Přístupový klíč neplatí nebo mu vypršela platnost. ' + ($('prace').hidden ? 'Zadejte prosím nový klíč.' : 'Požádejte správce webu o nový.')
-    : e.status === 403 || e.status === 404 ? 'Klíč nemá přístup k úložišti. Zkontrolujte název úložiště a oprávnění klíče.'
+  const chybou = e => e.status === 401 ? 'Heslo neplatí. Zkontrolujte ho, nebo požádejte správce webu o nové.'
+    : e.status === 403 || e.status === 404 ? 'Tohle heslo nemá právo měnit web. Požádejte správce webu o nové.'
     : e instanceof TypeError ? 'Nepodařilo se připojit. Zkontrolujte internet a zkuste to znovu.' : 'Uložení se nepovedlo (' + e.message + '). Zkuste to prosím znovu.';
   const lista = () => { $('lista').hidden = !nove.length && !$('stav').textContent; };
   const hlas = (t, tr = '') => { $('stav').textContent = t; $('stav').className = tr; lista(); };
@@ -237,12 +238,12 @@
 
   $('f-prihl').onsubmit = async e => {
     e.preventDefault();
-    repo = $('repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''); klic = $('klic').value.trim();
+    klic = $('klic').value.trim();
     $('prihl-chyba').textContent = '';
-    try { O = (await stavUloziste()).obsah; localStorage.setItem('sprava', JSON.stringify({ repo, klic })); doPrace(); }
+    try { O = (await stavUloziste()).obsah; localStorage.setItem('sprava', JSON.stringify({ klic })); doPrace(); }
     catch (x) { naPrihlaseni(chybou(x)); }
   };
-  $('odhlasit').onclick = () => { if (confirm('Opravdu odhlásit? Příště bude potřeba znovu zadat přístupový klíč.')) { localStorage.removeItem('sprava'); location.reload(); } };
+  $('odhlasit').onclick = () => { if (confirm('Opravdu odhlásit? Příště bude potřeba znovu zadat heslo.')) { localStorage.removeItem('sprava'); location.reload(); } };
   $('znovu').onclick = () => location.reload();
   $('soubory').onchange = async e => { const s = [...e.target.files]; e.target.value = ''; if (s.length) await pridejSoubory(s); };
   $('pridat-video').onclick = () => {
@@ -289,7 +290,7 @@
   (async () => {
     let u = null; try { u = JSON.parse(localStorage.getItem('sprava')); } catch {}
     if (!u) return naPrihlaseni();
-    ({ repo, klic } = u); $('repo').value = repo;
+    ({ klic } = u);
     try { O = (await stavUloziste()).obsah; doPrace(); }
     catch (e) { if ([401, 403, 404].includes(e.status)) naPrihlaseni(chybou(e)); else $('spojeni').hidden = false; }
   })();
