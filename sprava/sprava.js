@@ -2,10 +2,11 @@
    Každé uložení je jeden zápis do úložiště GitHub, takže se dá vrátit zpět. */
 {
   const { esc, cislo, popisek, zapis, nacti } = window.S;
-  const D = window.SLOVNIK, $ = id => document.getElementById(id);
+  const D = window.SLOVNIK, V = window.VIDEO, $ = id => document.getElementById(id);
   const SEKCE = { brousene: 'Facetované kameny', mikro: 'Makro a mikro', vyrobky: 'Výrobky z kamenů', nabrusy: 'Nábrusy', ostatni: 'Ostatní brusy', sbirka: 'Sbírka' };
   const repo = 'martinriha223-a11y/stonehunter'; // kam se ukládá; heslo majitele je přístupový klíč k tomuto úložišti
   let O = window.OBSAH, klic = '', nove = [], kolik = 30, bezi = false;
+  const MISTO = 950e6; // celý web smí mít na GitHub Pages nejvýš 1 GB
   const nahledy = {}; // náhledy právě přidaných fotek, než se objeví na webu
 
   /* ---------- GitHub ---------- */
@@ -16,6 +17,19 @@
     });
     if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), { status: r.status });
     return r.json();
+  };
+  // větší soubor se nahrává přes XHR, protože umí hlásit průběh
+  const nahrajBlob = async (blob, prubeh) => {
+    const telo = { content: await naB64(blob), encoding: 'base64' };
+    if (blob.size < 3e6) return (await gh('/git/blobs', 'POST', telo)).sha;
+    return new Promise((ok, ko) => {
+      const x = new XMLHttpRequest(); x.open('POST', `https://api.github.com/repos/${repo}/git/blobs`);
+      x.setRequestHeader('Authorization', 'Bearer ' + klic); x.setRequestHeader('Accept', 'application/vnd.github+json');
+      x.upload.onprogress = e => prubeh(Math.round(e.loaded / e.total * 100));
+      x.onerror = () => ko(new TypeError('spojení'));
+      x.onload = () => x.status < 300 ? ok(JSON.parse(x.responseText).sha) : ko(Object.assign(new Error('GitHub ' + x.status), { status: x.status }));
+      x.send(JSON.stringify(telo));
+    });
   };
   const zB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
   const naB64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
@@ -30,10 +44,14 @@
 
   // zmena(obsah) upraví čerstvě načtená data; soubory = [{ cesta, blob }], smazat = [cesta]
   const uloz = async (zmena, soubory, smazat, zprava) => {
-    const bloby = [];
+    const bloby = [], noveB = soubory.reduce((a, s) => a + s.blob.size, 0);
+    if (noveB > 5e6) {
+      const { strom } = await stavUloziste(), t = await gh(`/git/trees/${strom}?recursive=1`);
+      if (t.tree.reduce((a, x) => a + (x.size || 0), noveB) > MISTO) throw V.nase('Na webu už není dost místa. Smažte nějaké starší video, nebo nové nahrajte na YouTube a vložte odkaz.');
+    }
     for (const [i, s] of soubory.entries()) {
-      hlas(`Nahrávám ${i + 1} z ${soubory.length}…`);
-      bloby.push({ path: s.cesta, mode: '100644', type: 'blob', sha: (await gh('/git/blobs', 'POST', { content: await naB64(s.blob), encoding: 'base64' })).sha });
+      const kde = `Nahrávám ${i + 1} z ${soubory.length}…`; hlas(kde);
+      bloby.push({ path: s.cesta, mode: '100644', type: 'blob', sha: await nahrajBlob(s.blob, p => hlas(`${kde} ${p} %`)) });
     }
     for (let pokus = 0; ; pokus++) {
       const u = await stavUloziste();
@@ -47,15 +65,15 @@
     }
   };
 
-  const chybou = e => e.status === 401 ? 'Heslo neplatí. Zkontrolujte ho, nebo požádejte správce webu o nové.'
+  const chybou = e => e.nase ? e.message : e.status === 401 ? 'Heslo neplatí. Zkontrolujte ho, nebo požádejte správce webu o nové.'
     : e.status === 403 || e.status === 404 ? 'Tohle heslo nemá právo měnit web. Požádejte správce webu o nové.'
     : e instanceof TypeError ? 'Nepodařilo se připojit. Zkontrolujte internet a zkuste to znovu.' : 'Uložení se nepovedlo (' + e.message + '). Zkuste to prosím znovu.';
   const lista = () => { $('lista').hidden = !nove.length && !$('stav').textContent; };
   const hlas = (t, tr = '') => { $('stav').textContent = t; $('stav').className = tr; lista(); };
   // během přípravy a ukládání nejde nic odeslat; při ukládání jsou zamčená i políčka
   const zamkni = (ano, ipole) => {
-    bezi = ano; $('soubory').disabled = ano; $('nove').inert = !!(ano && ipole);
-    document.querySelectorAll('#prace button').forEach(b => { b.disabled = ano; });
+    bezi = ano; $('soubory').disabled = $('film').disabled = ano; $('nove').inert = !!(ano && ipole);
+    document.querySelectorAll('#prace button:not(#prerusit)').forEach(b => { b.disabled = ano; });
   };
 
   /* ---------- fotky ---------- */
@@ -95,7 +113,9 @@
   };
   const poleVidea = p => {
     const i = esc(p.klic), f = p.f;
-    return `<div class="pole siroke"><label class="cela">Odkaz na video z YouTube<input data-p="odkaz" id="o-${i}" value="${esc(p.odkaz)}" placeholder="https://youtu.be/…" autocomplete="off"></label>
+    const vlastni = p.film || f.soubor;
+    return `${vlastni ? `<div><img src="${esc(p.nahled)}" alt=""></div>` : ''}<div class="pole${vlastni ? '' : ' siroke'}">
+      ${vlastni ? '' : `<label class="cela">Odkaz na video z YouTube<input data-p="odkaz" id="o-${i}" value="${esc(p.odkaz)}" placeholder="https://youtu.be/…" autocomplete="off"></label>`}
       <label class="cela">Název videa<input data-p="vnazev" id="vn-${i}" value="${esc(f.nazev)}" autocomplete="off"></label>
       <label>Kam patří<select data-p="vsekce" id="vs-${i}">${volba(Object.entries(SEKCE), f.sekce)}</select></label>
       <label>Anglicky (nemusíte)<input data-p="vnazev_en" id="ve-${i}" value="${esc(f.nazev_en)}" autocomplete="off"></label>
@@ -153,8 +173,17 @@
   const pridejSoubory = async files => {
     if (bezi) return;
     zapamatuj(); zamkni(true);
-    const spatne = [], pridane = [], posledni = nove.filter(p => !p.video && !p.uprava).at(-1)?.f;
+    const spatne = [], potize = [], pridane = [], posledni = nove.filter(p => !p.video && !p.uprava).at(-1)?.f;
     for (const [i, s] of files.entries()) {
+      if (s.type.startsWith('video/')) {
+        const kolikate = files.length > 1 ? ` ${i + 1} z ${files.length}` : '';
+        hlas(`Připravuji video${kolikate}…`);
+        try {
+          const { film, mala } = await V.priprav(s, p => { $('prerusit').hidden = false; hlas(`Zmenšuji video${kolikate}: ${p} %. Nechte tuto stránku otevřenou.`); });
+          pridane.push({ klic: 'n' + Date.now() + '-' + i, video: true, film, mala, nahled: URL.createObjectURL(mala), f: { sekce: 'brousene' } });
+        } catch (e) { console.warn(e); potize.push(`Video „${s.name}“ ${e.nase ? e.message : 'se nepodařilo otevřít. Nahrajte ho na YouTube a vložte odkaz'}.`); }
+        $('prerusit').hidden = true; continue;
+      }
       hlas(`Připravuji fotku ${i + 1} z ${files.length}…`);
       try {
         const bmp = await createImageBitmap(s, { imageOrientation: 'from-image' });
@@ -163,7 +192,8 @@
       } catch { spatne.push(s.name); }
     }
     zapamatuj(); nove.push(...pridane); zamkni(false); kresliNove();
-    hlas(spatne.length ? `Tyto soubory se nepodařilo otevřít: ${spatne.join(', ')}. Uložte je jako JPG a zkuste to znovu.` : '', spatne.length ? 'chyba' : '');
+    if (spatne.length) potize.push(`Tyto soubory se nepodařilo otevřít: ${spatne.join(', ')}. Uložte je jako JPG a zkuste to znovu.`);
+    hlas(potize.join(' '), potize.length ? 'chyba' : '');
     if (pridane.length) document.querySelector(`[data-k="${pridane[0].klic}"]`).scrollIntoView({ block: 'start' });
   };
 
@@ -188,6 +218,17 @@
     document.querySelectorAll('#nove .polozka').forEach(el => {
       const p = nove.find(x => x.klic === el.dataset.k), ch = el.querySelector('.chyba'); ch.textContent = '';
       try {
+        if (p.film || p.f.soubor) {
+          const v = n => el.querySelector(`[data-p="${n}"]`).value.trim();
+          if (!v('vnazev')) throw Error('Doplňte název videa.');
+          p.id ||= p.puvodni || [slug(v('vnazev')) || 'video', dnes(), crypto.getRandomValues(new Uint32Array(1))[0].toString(36)].join('-');
+          const o = { id: p.id, sekce: v('vsekce'), nazev: v('vnazev') }; if (v('vnazev_en')) o.nazev_en = v('vnazev_en');
+          o.soubor = p.f.soubor || p.id + '.mp4';
+          if (p.puvodni) { stareVideo.set(p.puvodni, o); return; }
+          soubory.push({ cesta: 'video/' + o.soubor, blob: p.film }, { cesta: `foto/video/${o.id}.jpg`, blob: p.mala });
+          nahledy[o.id] = p.nahled; videa.push(o);
+          return;
+        }
         if (p.video) {
           const v = n => el.querySelector(`[data-p="${n}"]`).value.trim(), id = idVidea(v('odkaz'));
           if (!id) throw Error('Odkaz nevypadá jako video z YouTube.');
@@ -221,9 +262,9 @@
   const kresliSeznam = () => {
     const slova = hladke($('hledat').value).split(/\s+/).filter(Boolean);
     const vse = [...O.fotky.map(f => { const p = popisek(f); return { typ: 'f', id: f.id, b: p.nazev, s: [p.detail, f.rok, SEKCE[f.sekce]].filter(Boolean).join(' · '), img: nahledy[f.id] || '../foto/nahled/' + f.foto }; }),
-      ...O.videa.map(v => ({ typ: 'v', id: v.id, b: v.nazev, s: 'Video · ' + SEKCE[v.sekce], img: `../foto/video/${v.id}.jpg` }))]
+      ...O.videa.map(v => ({ typ: 'v', id: v.id, b: v.nazev, s: 'Video · ' + SEKCE[v.sekce], yt: !v.soubor, img: nahledy[v.id] || `../foto/video/${v.id}.jpg` }))]
       .filter(x => slova.every(w => hladke(x.b + ' ' + x.s).includes(w)));
-    $('seznam').innerHTML = vse.slice(0, kolik).map(x => `<div class="radek"><img src="${esc(x.img)}"${x.typ === 'v' ? ` data-yt="${esc(x.id)}"` : ''} alt="" loading="lazy"><div><b>${esc(x.b)}</b><small>${esc(x.s)}</small></div><div class="akce"><button data-uprav="${esc(x.id)}" data-typ="${x.typ}">Upravit</button><button class="smazat" data-smaz="${esc(x.id)}" data-typ="${x.typ}">Smazat</button></div></div>`).join('') || '<p>Nic takového tu není.</p>';
+    $('seznam').innerHTML = vse.slice(0, kolik).map(x => `<div class="radek"><img src="${esc(x.img)}"${x.yt ? ` data-yt="${esc(x.id)}"` : ''} alt="" loading="lazy"><div><b>${esc(x.b)}</b><small>${esc(x.s)}</small></div><div class="akce"><button data-uprav="${esc(x.id)}" data-typ="${x.typ}">Upravit</button><button class="smazat" data-smaz="${esc(x.id)}" data-typ="${x.typ}">Smazat</button></div></div>`).join('') || '<p>Nic takového tu není.</p>';
     $('dalsi').hidden = vse.length <= kolik;
   };
 
@@ -245,7 +286,8 @@
   };
   $('odhlasit').onclick = () => { if (confirm('Opravdu odhlásit? Příště bude potřeba znovu zadat heslo.')) { localStorage.removeItem('sprava'); location.reload(); } };
   $('znovu').onclick = () => location.reload();
-  $('soubory').onchange = async e => { const s = [...e.target.files]; e.target.value = ''; if (s.length) await pridejSoubory(s); };
+  $('prerusit').onclick = V.prerus;
+  $('soubory').onchange = $('film').onchange = async e => { const s = [...e.target.files]; e.target.value = ''; if (s.length) await pridejSoubory(s); };
   $('pridat-video').onclick = () => {
     zapamatuj(); nove.push({ klic: 'v' + Date.now(), video: true, odkaz: '', f: { sekce: 'brousene' } });
     kresliNove(); hlas(''); $('nove').lastElementChild.scrollIntoView({ block: 'center' });
@@ -270,14 +312,14 @@
     if (b.dataset.uprav) {
       if (!nove.some(p => p.klic === k)) {
         zapamatuj();
-        nove.push(video ? { klic: k, video: true, puvodni: id, odkaz: 'https://youtu.be/' + id, f: { ...x } } : { klic: k, uprava: true, nahled: nahledy[id] || '../foto/nahled/' + x.foto, f: structuredClone(x) });
+        nove.push(video ? { klic: k, video: true, puvodni: id, odkaz: 'https://youtu.be/' + id, nahled: nahledy[id] || `../foto/video/${id}.jpg`, f: { ...x } } : { klic: k, uprava: true, nahled: nahledy[id] || '../foto/nahled/' + x.foto, f: structuredClone(x) });
         kresliNove(); hlas('');
       }
       [...$('nove').children].find(q => q.dataset.k === k).scrollIntoView({ block: 'center' });
     } else if (confirm(`Opravdu smazat z webu: ${video ? x.nazev : Object.values(popisek(x)).filter(Boolean).join(', ')}?`)) {
       zapamatuj();
       pracuj(() => uloz(o => { if (video) o.videa = o.videa.filter(v => v.id !== id); else o.fotky = o.fotky.filter(f => f.id !== id); }, [],
-        video ? [] : ['foto/velke/' + x.foto, 'foto/nahled/' + x.foto], 'Web: smazáno ' + id), () => { nove = nove.filter(p => p.klic !== k); kresliNove(); });
+        video ? (x.soubor ? ['video/' + x.soubor, `foto/video/${id}.jpg`] : []) : ['foto/velke/' + x.foto, 'foto/nahled/' + x.foto], 'Web: smazáno ' + id), () => { nove = nove.filter(p => p.klic !== k); kresliNove(); });
     }
   });
   // video přidané přes Správu nemá náhled u nás, vezme se z YouTube

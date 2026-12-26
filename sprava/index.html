@@ -32,12 +32,14 @@
 <main id="prace" hidden>
   <div class="volby">
     <label class="hlavni soubory">Přidat fotky<input id="soubory" type="file" accept="image/*" multiple></label>
-    <button id="pridat-video">Přidat video</button>
+    <label class="hlavni soubory">Přidat video<input id="film" type="file" accept="video/*" multiple></label>
+    <button id="pridat-video">Video z YouTube</button>
   </div>
-  <p class="rada">Můžete vybrat i více fotek najednou. Zmenší se samy.</p>
+  <p class="rada">Můžete vybrat i více souborů najednou, zmenší se samy. Video může mít asi tři minuty, delší patří na YouTube.</p>
   <section id="nove"></section>
   <div id="lista" hidden>
     <p id="stav" role="status"></p>
+    <button id="prerusit" hidden>Zrušit zmenšování</button>
     <div id="ulozeni" hidden>
       <button id="ulozit" class="hlavni">Uložit na web</button>
       <button id="zahodit">Zahodit vše</button>
@@ -56,6 +58,7 @@
 <script src="../slovnik.js"></script>
 <script src="../spolecne.js"></script>
 <script src="../data/obsah.js"></script>
+<script src="video.js"></script>
 <script src="sprava.js"></script>
 </body>
 </html>

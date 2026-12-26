@@ -28,6 +28,7 @@ form{display:grid;gap:18px;max-width:560px}
 .polozka img{width:100%;aspect-ratio:1;object-fit:cover;background:#ddd}
 .pole{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.pole .cela{grid-column:1/-1}
 #lista{position:fixed;inset:auto 0 0;z-index:3;background:#fff;border-top:2px solid var(--ink);padding:14px max(16px,calc((100vw - 888px)/2));display:grid;gap:12px}
+#prerusit{justify-self:start}
 #ulozeni{display:flex;flex-wrap:wrap;gap:14px}
 .odebrat{margin-top:12px;min-height:48px;font-size:18px;padding:6px 14px}
 .napoveda{margin:0;background:#ffe9a8;padding:8px 12px;font-size:18px}.napoveda:empty{display:none}
