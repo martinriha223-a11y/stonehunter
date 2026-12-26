@@ -77,9 +77,10 @@
   };
 
   /* ---------- fotky ---------- */
-  const zmensi = async (bmp, max) => {
-    const m = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * m); c.height = Math.round(bmp.height * m);
+  // max platí pro delší stranu; kratsi zaručí ostrý náhled i u panoramat, která se na webu ořezávají do čtverce
+  const zmensi = async (bmp, max, kratsi = 0) => {
+    const del = Math.max(bmp.width, bmp.height), m = Math.min(1, 1920 / del, Math.max(max / del, kratsi / Math.min(bmp.width, bmp.height))), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * m)); c.height = Math.max(1, Math.round(bmp.height * m));
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
     const udelej = (typ, q) => new Promise(ok => c.toBlob(ok, typ, q));
     let b = await udelej('image/webp', .84);
@@ -175,7 +176,7 @@
     zapamatuj(); zamkni(true);
     const spatne = [], potize = [], pridane = [], posledni = nove.filter(p => !p.video && !p.uprava).at(-1)?.f;
     for (const [i, s] of files.entries()) {
-      if (s.type.startsWith('video/')) {
+      if (s.type.startsWith('video/') || /\.(mp4|mov|m4v|avi|mkv|webm|3gp|mts|m2ts|wmv|mpe?g)$/i.test(s.name)) {
         const kolikate = files.length > 1 ? ` ${i + 1} z ${files.length}` : '';
         hlas(`Připravuji video${kolikate}…`);
         try {
@@ -187,7 +188,7 @@
       hlas(`Připravuji fotku ${i + 1} z ${files.length}…`);
       try {
         const bmp = await createImageBitmap(s, { imageOrientation: 'from-image' });
-        const velka = await zmensi(bmp, 1920), mala = await zmensi(bmp, 700); bmp.close();
+        const velka = await zmensi(bmp, 1920), mala = await zmensi(bmp, 700, 525); bmp.close();
         pridane.push({ klic: 'n' + Date.now() + '-' + i, velka, mala, nahled: URL.createObjectURL(mala), f: { sekce: posledni?.sekce || 'brousene', rok: posledni?.rok } });
       } catch { spatne.push(s.name); }
     }
@@ -203,6 +204,13 @@
     return s.match(/^(?:https?:\/\/)?(?:[\w-]+\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})(?![\w-])/)?.[1] || null;
   };
 
+  // neexistující video pozná podle náhradního obrázku širokého 120 bodů; bez spojení se neblokuje
+  const jeNaYouTube = id => new Promise(ok => {
+    const i = new Image(); setTimeout(() => ok(true), 6000);
+    i.onload = () => ok(i.naturalWidth > 120); i.onerror = () => ok(true);
+    i.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  });
+
   const pracuj = async (prace, potom, hotovo = 'Uloženo. Na webu se změna objeví během několika minut.') => {
     if (bezi) return;
     zamkni(true, true); hlas('Ukládám…');
@@ -213,6 +221,7 @@
 
   const ulozNove = async () => {
     if (bezi) return;
+    const overit = [];
     const hotove = [], videa = [], soubory = [], stareVideo = new Map(), starsi = new Map();
     let ok = true;
     document.querySelectorAll('#nove .polozka').forEach(el => {
@@ -234,6 +243,7 @@
           if (!id) throw Error('Odkaz nevypadá jako video z YouTube.');
           if (!v('vnazev')) throw Error('Doplňte název videa.');
           if (id !== p.puvodni && [...O.videa, ...videa].some(x => x.id === id)) throw Error('Tohle video už tu je.');
+          if (id !== p.puvodni) overit.push({ id, ch });
           const o = { id, sekce: v('vsekce'), nazev: v('vnazev') }; if (v('vnazev_en')) o.nazev_en = v('vnazev_en');
           if (p.puvodni) stareVideo.set(p.puvodni, o); else videa.push(o);
           return;
@@ -248,8 +258,13 @@
         hotove.push(o);
       } catch (e) { ch.textContent = e.message; if (ok) ch.scrollIntoView({ block: 'center' }); ok = false; }
     });
-    if (!ok) return hlas('Opravte prosím označené položky.', 'chyba');
     zapamatuj();
+    if (ok && overit.length) {
+      zamkni(true, true); hlas('Ověřuji odkaz na YouTube…');
+      for (const x of overit) if (!await jeNaYouTube(x.id)) { x.ch.textContent = 'Takové video na YouTube není. Zkontrolujte odkaz.'; if (ok) x.ch.scrollIntoView({ block: 'center' }); ok = false; }
+      zamkni(false);
+    }
+    if (!ok) return hlas('Opravte prosím označené položky.', 'chyba');
     const nova = new Set([...hotove, ...videa].map(x => x.id));
     const popis = [hotove.length && `nové fotky ${hotove.length}`, videa.length && `nová videa ${videa.length}`, (starsi.size + stareVideo.size) && 'úprava'].filter(Boolean).join(', ');
     await pracuj(() => uloz(o => {

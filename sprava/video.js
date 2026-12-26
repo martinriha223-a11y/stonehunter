@@ -33,12 +33,14 @@ window.VIDEO = (() => {
 
   // přehraje video a znovu ho nahraje menší; trvá zhruba tak dlouho jako video samo
   let zrus = null;
-  const zmensi = async (v, delka, prubeh) => {
-    const typ = ['video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1'].find(x => window.MediaRecorder?.isTypeSupported(x));
+  // kvalita se řídí délkou: využije skoro celých 35 MB, krátká videa zůstanou ve Full HD
+  const zmensi = async (url, delka, prubeh, bity) => {
+    const typ = ['video/mp4;codecs=avc1.64002A,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1'].find(x => window.MediaRecorder?.isTypeSupported(x));
     if (!typ) throw nase('je potřeba zmenšit a tento prohlížeč to neumí. Otevřete Správu v prohlížeči Chrome nebo Edge');
-    const bity = Math.min(3e6, 26e6 * 8 / delka);
     if (bity < 1e6) throw nase('je moc dlouhé, vejdou se asi tři minuty. Zkraťte ho, nebo ho nahrajte na YouTube');
-    const m = Math.min(1, (bity < 2e6 ? 960 : 1280) / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+    const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto';
+    const nacteno = udalost(v, 'loadeddata'); v.src = url; await nacteno;
+    const m = Math.min(1, (bity >= 4e6 ? 1920 : bity >= 2e6 ? 1280 : 960) / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
     c.width = Math.round(v.videoWidth * m / 2) * 2; c.height = Math.round(v.videoHeight * m / 2) * 2;
     const g = c.getContext('2d'), kresli = () => g.drawImage(v, 0, 0, c.width, c.height);
     await naCas(v, 0); kresli();
@@ -46,7 +48,7 @@ window.VIDEO = (() => {
     const zvuk = new AudioContext(), cil = zvuk.createMediaStreamDestination();
     zvuk.createMediaElementSource(v).connect(cil); v.muted = false;
     const proud = c.captureStream(); cil.stream.getAudioTracks().forEach(s => proud.addTrack(s));
-    const rec = new MediaRecorder(proud, { mimeType: typ, videoBitsPerSecond: bity, audioBitsPerSecond: 96000 }), casti = [];
+    const rec = new MediaRecorder(proud, { mimeType: typ, videoBitsPerSecond: bity, audioBitsPerSecond: 128000 }), casti = [];
     rec.ondataavailable = e => { if (e.data.size) casti.push(e.data); };
     let bezi = true;
     const dalsi = f => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f);
@@ -63,13 +65,14 @@ window.VIDEO = (() => {
         zrus = () => ko(nase('jste přestali zmenšovat, na web se nepřidá'));
         v.onended = ok; v.onerror = () => ko(new Error('video'));
         document.addEventListener('visibilitychange', viditelnost);
-        rec.start(1000); snimek(); v.play().catch(ko);
+        rec.start(1000); snimek(); v.play().catch(e => v.ended ? ok() : ko(e)); // velmi krátké video skončí dřív, než se rozběhne
       });
       const hotovo = new Promise(ok => { rec.onstop = ok; }); rec.stop(); await hotovo;
     } finally {
       bezi = false; zrus = null; document.removeEventListener('visibilitychange', viditelnost); v.pause();
       if (rec.state !== 'inactive') rec.stop();
       proud.getTracks().forEach(s => s.stop()); zvuk.close(); zamek?.release();
+      v.onended = v.onerror = null; v.removeAttribute('src'); v.load();
     }
     return new Blob(casti, { type: 'video/mp4' });
   };
@@ -87,7 +90,10 @@ window.VIDEO = (() => {
       c.width = Math.round(v.videoWidth * m); c.height = Math.round(v.videoHeight * m);
       c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
       const mala = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
-      const film = (soubor.size <= MAX && await bezPolohy(soubor)) || await zmensi(v, delka, prubeh);
+      let film = soubor.size <= MAX && await bezPolohy(soubor), bity = Math.min(16e6, 31e6 * 8 / delka);
+      if (!film) film = await zmensi(url, delka, prubeh, bity);
+      // prohlížeč občas zvolený objem překročí, pak se to zkusí ještě jednou úsporněji
+      if (film.size > MAX) film = await zmensi(url, delka, prubeh, Math.max(1e6, bity * .85 * 31e6 / film.size));
       if (film.size > MAX) throw nase('je i po zmenšení moc velké. Zkraťte ho, nebo ho nahrajte na YouTube');
       return { film, mala };
     } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
