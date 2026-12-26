@@ -130,7 +130,7 @@
     document.documentElement.lang = jazyk;
     $('nav').innerHTML = Object.keys(t.nav).map(k => `<a href="#/${k}"${k === stranka ? ' aria-current="page"' : ''}>${dvoji(x => x.nav[k])}</a>`).join('');
     $('jazyk').innerHTML = dvoji(x => x.jazyk); $('jazyk').lang = en ? 'cs' : 'en';
-    $('pata').innerHTML = `<span>Stonehunter</span><a href="mailto:${EMAIL}">${EMAIL}</a><a href="sprava/index.html">${t.sprava}</a>`;
+    $('pata').innerHTML = `<span>Stonehunter</span><a href="mailto:${EMAIL}">${EMAIL}</a><a href="sprava/index.html?v=20261226-4">${t.sprava}</a>`;
     for (const [id, k] of [['d-zpet', 'zpet'], ['d-dal', 'dal'], ['d-zavri', 'zavri']]) $(id).setAttribute('aria-label', t[k]);
     document.title = stranka !== 'domu' && t.nav[stranka] ? t.nav[stranka] + ' – Stonehunter' : 'Stonehunter';
   };

@@ -281,7 +281,7 @@
   const klicZHesla = async heslo => {
     if (!window.crypto?.subtle) throw V.nase('Otevřete Správu přes zabezpečenou adresu, která začíná https://.');
     const r = await fetch(`https://api.github.com/repos/${repo}/contents/sprava/heslo.json`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
-    if (r.status === 404) throw V.nase('Heslo ještě není nastavené. Požádejte o to správce webu.');
+    if (r.status === 404) throw V.nase('Heslo pro majitele ještě není nastavené. Správce se nejdřív přihlásí kódem z GitHubu, který začíná github_pat_, a heslo pak nastaví dole na stránce.');
     if (!r.ok) throw V.nase('Přihlášení se teď nepovedlo. Zkuste to prosím za chvíli.');
     const k = await H.odemkni(await r.text(), heslo);
     if (!k) throw V.nase('Heslo nesouhlasí. Pozor na velká a malá písmena.');
@@ -354,7 +354,17 @@
   }, true);
   window.addEventListener('beforeunload', e => { if (nove.length) e.preventDefault(); });
 
+  // prohlížeč si stránku chvíli pamatuje; když je na webu novější, načte se sama
+  const jeStara = async () => {
+    try {
+      const v = t => t.match(/sprava\.js\?v=([\w-]+)/)?.[1], tady = v(document.documentElement.innerHTML);
+      const nova = v(await (await fetch('index.html', { cache: 'no-store' })).text());
+      if (!nova || nova === tady || new URLSearchParams(location.search).get('v') === nova) return false;
+      location.replace('index.html?v=' + nova); return true;
+    } catch { return false; }
+  };
   (async () => {
+    if (await jeStara()) return;
     let u = null; try { u = JSON.parse(localStorage.getItem('sprava')); } catch {}
     if (!u) return naPrihlaseni();
     klic = u.klic;
