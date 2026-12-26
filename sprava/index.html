@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Správa webu Stonehunter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../ikona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../pismo/pismo.css">
+<link rel="stylesheet" href="sprava.css">
+</head>
+<body>
+<header><strong>Správa webu</strong><a href="../index.html">Zpět na web</a></header>
+
+<main id="prihlaseni" hidden>
+  <h1>Přihlášení majitele</h1>
+  <p>Vyplňuje se jen jednou na každém počítači.</p>
+  <form id="f-prihl">
+    <label>Název úložiště <input id="repo" placeholder="uzivatel/stonehunter" autocomplete="off" required></label>
+    <label>Přístupový klíč <input id="klic" type="password" autocomplete="off" required></label>
+    <p id="prihl-chyba" class="chyba" role="alert"></p>
+    <button class="hlavni">Pokračovat</button>
+  </form>
+</main>
+
+<main id="spojeni" hidden>
+  <h1>Nejde se připojit</h1>
+  <p>Zkontrolujte internet a zkuste to znovu.</p>
+  <button id="znovu" class="hlavni">Zkusit znovu</button>
+</main>
+
+<main id="prace" hidden>
+  <div class="volby">
+    <label class="hlavni soubory">Přidat fotky<input id="soubory" type="file" accept="image/*" multiple></label>
+    <button id="pridat-video">Přidat video</button>
+  </div>
+  <p class="rada">Můžete vybrat i více fotek najednou. Zmenší se samy.</p>
+  <section id="nove"></section>
+  <div id="lista" hidden>
+    <p id="stav" role="status"></p>
+    <div id="ulozeni" hidden>
+      <button id="ulozit" class="hlavni">Uložit na web</button>
+      <button id="zahodit">Zahodit vše</button>
+    </div>
+  </div>
+
+  <h2>Co už na webu je</h2>
+  <label class="hledani">Hledat <input id="hledat" type="search" placeholder="např. citrín Bobrůvka" autocomplete="off"></label>
+  <div id="seznam"></div>
+  <button id="dalsi" hidden>Ukázat další</button>
+  <p class="konec"><button id="odhlasit">Odhlásit tento počítač</button></p>
+</main>
+
+<datalist id="dl-kameny"></datalist>
+<datalist id="dl-puvod"></datalist>
+<script src="../slovnik.js"></script>
+<script src="../spolecne.js"></script>
+<script src="../data/obsah.js"></script>
+<script src="sprava.js"></script>
+</body>
+</html>

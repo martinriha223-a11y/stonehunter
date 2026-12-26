@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Stonehunter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Broušení a focení kamenů pro radost. Facetované kameny, makrofotografie minerálů, výrobky z kamenů, nábrusy a sbírka.">
+<meta name="theme-color" content="#1a191c">
+<meta property="og:title" content="Stonehunter">
+<meta property="og:description" content="Broušení a focení kamenů pro radost">
+<meta property="og:image" content="foto/uvod/oranzova.jpg">
+<link rel="icon" href="ikona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="pismo/pismo.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="preskoc" href="#obsah">Přeskočit na obsah</a>
+<header class="hlava">
+  <a class="znacka" href="#/"><img src="ikona.svg" alt="" width="30" height="30">Stonehunter</a>
+  <button id="menu" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav"></nav>
+  <button id="jazyk" class="jazyk" lang="en">English</button>
+</header>
+<main id="obsah" tabindex="-1">
+  <noscript><p class="pas">Web potřebuje zapnutý JavaScript.</p></noscript>
+</main>
+<footer id="pata" class="pata"></footer>
+<dialog id="detail" class="detail" aria-label="Fotografie">
+  <img id="d-foto" alt="">
+  <div class="d-text"><p id="d-nazev"></p><p id="d-detail"></p></div>
+  <button id="d-zpet" class="d-tl d-zpet" aria-label="Předchozí"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button id="d-dal" class="d-tl d-dal" aria-label="Další"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  <button id="d-zavri" class="d-tl d-zavri" aria-label="Zavřít"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</dialog>
+<script src="slovnik.js"></script>
+<script src="spolecne.js"></script>
+<script src="data/obsah.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
