@@ -22,7 +22,7 @@
     },
     en: {
       nav: { brousene: 'Faceted stones', mikro: 'Macro and micro', vyrobky: 'Creations', nabrusy: 'Polished sections', sbirka: 'Collection', videa: 'Videos', sluzby: 'Services & contact' },
-      h1: 'Stones cut and photographed for joy',
+      h1: 'Stones cut and captured for joy',
       uvod: {
         brousene: 'Cut stones with their origin and weight in carats, newest first.',
         mikro: 'Micro and macro photographs of stones.', vyrobky: 'Crowns, masks, eggs and rings set with cut stones.',

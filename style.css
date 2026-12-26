@@ -31,7 +31,7 @@ main:focus{outline:0}
 .spektrum h1{grid-column:span 3;align-self:center;font-size:clamp(36px,4.5vw,64px);padding-right:.5em}
 .spektrum a{position:relative;clip-path:var(--faseta);overflow:hidden;text-decoration:none}
 .spektrum img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.spektrum span{position:absolute;inset:auto 0 0;padding:44px 6px 14px;text-align:center;font-size:17px;background:linear-gradient(transparent,#121114e0)}
+.spektrum a span{position:absolute;inset:auto 0 0;padding:44px 6px 14px;text-align:center;font-size:17px;background:linear-gradient(transparent,#121114e0)}
 .spektrum a:hover img{transform:scale(1.07)}
 .spektrum a:focus-visible{outline-offset:-6px}
 
@@ -109,7 +109,7 @@ html:has(.detail[open]){overflow:hidden}
 @media(max-width:760px){
  :root{--rez:12px}
 
- .spektrum span{font-size:15px;padding-bottom:10px}
+ .spektrum a span{font-size:15px;padding-bottom:10px}
  .mriz:not(.velka){grid-template-columns:1fr 1fr;gap:22px 12px}
  .dilo{grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:12px}.dilo a:first-child{grid-column:1/-1;grid-row:auto}
  .dilo .ram{aspect-ratio:1}.dilo b{font-size:17px;padding:50px 14px 14px}
