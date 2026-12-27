@@ -34,7 +34,7 @@ window.OBSAH = {"fotky":[{"id":"ametrin","sekce":"brousene","foto":"ametrin.webp
 {"id":"kristal-madagaskar-20221208","sekce":"brousene","foto":"kristal-madagaskar-20221208.webp","rok":2022,"kameny":[{"nazev":"Křišťál","puvod":"Madagaskar","ct":104}]},
 {"id":"kristal-skoryl-brazilie-20221208","sekce":"brousene","foto":"kristal-skoryl-brazilie-20221208.webp","rok":2022,"kameny":[{"nazev":"Křišťál s inkluzemi skorylu","puvod":"Brazílie","ct":79.5}],"barva":"hneda"},
 {"id":"olivin-usa-20221208","sekce":"brousene","foto":"olivin-usa-20221208.webp","rok":2022,"kameny":[{"nazev":"Olivín","puvod":"USA","ct":2.5}]},
-{"id":"rodonit-tanzanie-20221208","sekce":"brousene","foto":"rodonit-tanzanie-20221208.webp","rok":2022,"kameny":[{"nazev":"Rodonit","puvod":"Tanzánie","ct":9}]},
+{"id":"rodonit-tanzanie-20221208","sekce":"brousene","foto":"rodonit-tanzanie-20221208.webp","rok":2022,"kameny":[{"nazev":"Rhodolit","puvod":"Tanzánie","ct":9}]},
 {"id":"ruzenin-madagaskar-20221208","sekce":"brousene","foto":"ruzenin-madagaskar-20221208.webp","rok":2022,"kameny":[{"nazev":"Růženín","puvod":"Madagaskar","ct":302.5}]},
 {"id":"spessartin-tanzanie-20221208","sekce":"brousene","foto":"spessartin-tanzanie-20221208.webp","rok":2022,"kameny":[{"nazev":"Spessartin","puvod":"Tanzánie","ct":13.5}]},
 {"id":"topaz-usa-20221208","sekce":"brousene","foto":"topaz-usa-20221208.webp","rok":2022,"kameny":[{"nazev":"Topaz","puvod":"USA","ct":2}],"barva":"oranzova"},
