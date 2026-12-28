@@ -1,42 +1,28 @@
 {
-  const { esc, vyraz, nazvy, popisek, barvy, zeme } = window.S;
+  const { esc, vyraz, nazvy, popisek, barvy, zeme, txt, web } = window.S;
   const D = window.SLOVNIK, O = window.OBSAH, $ = id => document.getElementById(id);
-  const EMAIL = 'stonehunter@seznam.cz';
+  const W = web(O), X = W.texty, EMAIL = X.email;
 
   const T = {
     cs: {
-      nav: { brousene: 'Facetované kameny', mikro: 'Makro a mikro', vyrobky: 'Výrobky', nabrusy: 'Nábrusy', sbirka: 'Sbírka', videa: 'Videa', sluzby: 'Služby a kontakt' },
-      h1: 'Broušení a focení kamenů pro radost',
-      uvod: {
-        brousene: 'Broušené kameny s původem a hmotností v karátech, od nejnovějších.',
-        mikro: 'Mikro- a makrofotografie kamenů.', vyrobky: 'Koruny, masky, vejce a prsteny osázené broušenými kameny.',
-        nabrusy: 'Nábrusy hornin se zlatem a sirníky a ostatní brusy.', sbirka: 'Sbírkové kameny.', videa: 'Kameny v pohybu.' },
-      nejnovejsi: 'Naposledy přidané', vsechny: 'Všechny facetované kameny', vyrobkyH: 'Výrobky z kamenů', vyrobkyV: 'Všechny výrobky',
-      mikroH: 'Mikro- a makrofotografie', mikroV: 'Všechny fotografie', videaV: 'Všechna videa', ostatni: 'Ostatní brusy',
       vse: 'Vše', kamen: 'Kámen', puvod: 'Původ', rok: 'Rok', razeni: 'Řazení', nejnov: 'Nejnovější', nejstar: 'Nejstarší', nejtez: 'Nejtěžší', nejleh: 'Nejlehčí',
       cesko: 'Česko', neznamy: 'Původ neuveden', zrus: 'Zrušit filtry', nic: 'Takový kámen tu zatím není.',
       foto: n => n === 1 ? '1 fotka' : n > 1 && n < 5 ? n + ' fotky' : n + ' fotek',
-      sluzby: 'Služby', kontakt: 'Kontakt', napis: 'Máte dotaz ke kameni nebo ke službám? Napište mi.', cena: 'Cena na dotaz',
-      s1: 'Měření indexu lomu', s1p: 'Měření indexu lomu broušených a facetovaných kamenů.', s2: 'Ověřování pravosti diamantů', s2p: 'Ověření na principu tepelné vodivosti kamenů.',
       prehraj: 'Přehrát video', ytb: 'Videa z YouTube se načtou až po kliknutí.', sprava: 'Správa webu', jazyk: 'English', zpet: 'Předchozí', dal: 'Další', zavri: 'Zavřít'
     },
     en: {
-      nav: { brousene: 'Faceted stones', mikro: 'Macro and micro', vyrobky: 'Creations', nabrusy: 'Polished sections', sbirka: 'Collection', videa: 'Videos', sluzby: 'Services & contact' },
-      h1: 'Stones cut and captured for joy',
-      uvod: {
-        brousene: 'Cut stones with their origin and weight in carats, newest first.',
-        mikro: 'Micro and macro photographs of stones.', vyrobky: 'Crowns, masks, eggs and rings set with cut stones.',
-        nabrusy: 'Polished rock sections with gold and sulphides, and other cuts.', sbirka: 'Collector’s stones.', videa: 'Stones in motion.' },
-      nejnovejsi: 'Latest additions', vsechny: 'All faceted stones', vyrobkyH: 'Creations with stones', vyrobkyV: 'All creations',
-      mikroH: 'Micro and macro photography', mikroV: 'All photographs', videaV: 'All videos', ostatni: 'Other cuts',
       vse: 'All', kamen: 'Stone', puvod: 'Origin', rok: 'Year', razeni: 'Sort by', nejnov: 'Newest', nejstar: 'Oldest', nejtez: 'Heaviest', nejleh: 'Lightest',
       cesko: 'Czechia', neznamy: 'Origin not stated', zrus: 'Clear filters', nic: 'No such stone here yet.',
       foto: n => n === 1 ? '1 photo' : n + ' photos',
-      sluzby: 'Services', kontakt: 'Contact', napis: 'A question about a stone or a service? Write to me.', cena: 'Price on request',
-      s1: 'Refractive index measurement', s1p: 'Measuring the refractive index of cut and faceted stones.', s2: 'Diamond authentication', s2p: 'Testing based on the thermal conductivity of stones.',
       prehraj: 'Play video', ytb: 'YouTube videos load only after you click.', sprava: 'Manage site', jazyk: 'Česky', zpet: 'Previous', dal: 'Next', zavri: 'Close'
     }
   };
+
+  // sekce, kterou majitel sám přidal, se ukáže, až v ní něco bude; skrytou nejde otevřít ani přes adresu
+  const plna = s => !s.vlastni || O.fotky.some(f => f.sekce === s.id) || O.videa.some(v => v.sekce === s.id);
+  const SEKCE = W.sekce.filter(s => !s.skryta && plna(s)), sekce = id => SEKCE.find(s => s.id === id);
+  const skryte = new Set(W.sekce.filter(s => s.skryta).map(s => s.id)); if (skryte.has('nabrusy')) skryte.add('ostatni');
+  const videa = O.videa.filter(v => !skryte.has(v.sekce));
 
   let jazyk = 'cs';
   try { jazyk = localStorage.getItem('jazyk') || 'cs'; } catch {}
@@ -46,6 +32,8 @@
 
   // text v obou jazycích zabírá stejné místo, rozvržení se proto přepnutím nepohne
   const dvoji = f => `<span class="dvoji" data-druhy="${esc(f(T[en ? 'cs' : 'en'], !en))}"><span>${esc(f(t, en))}</span></span>`;
+
+  const text = (o, pole) => dvoji((x, e) => txt(o, pole, e));
 
   const zSekce = (...s) => O.fotky.filter(f => s.includes(f.sekce));
   // novější rok dřív; uvnitř roku pořadí v datech (nové se přidávají na začátek)
@@ -58,18 +46,26 @@
     return `<a class="karta" href="#/${str}/${encodeURIComponent(f.id)}"><span class="ram"><img src="foto/nahled/${esc(f.foto)}" alt="${esc(alt(f))}" loading="lazy" decoding="async"></span><b>${esc(p.nazev)}</b>${p.detail ? `<small>${esc(p.detail)}</small>` : ''}</a>`;
   };
   const mriz = (fs, str, tr = '') => `<div class="mriz ${tr}">${fs.map(f => karta(f, str)).join('')}</div>`;
-  const video = v => `<div class="video"><button class="okno" data-video="${esc(v.id)}"${v.soubor ? ` data-soubor="${esc(v.soubor)}"` : ''} aria-label="${esc(t.prehraj + ': ' + (en && v.nazev_en || v.nazev))}"><img src="foto/video/${esc(v.id)}.jpg"${v.soubor ? '' : ` data-yt="${esc(v.id)}"`} alt="" loading="lazy"><svg viewBox="0 0 72 72"><path fill="#1a191ce0" d="M22 0h28l22 22v28L50 72H22L0 50V22z"/><path fill="#8fd8dc" d="M28 21v30l25-15z"/></svg></button><b>${esc(en && v.nazev_en || v.nazev)}</b>${v.nazev === T.cs.nav[v.sekce] ? '' : `<small>${esc(t.nav[v.sekce] || '')}</small>`}</div>`;
+  const video = v => `<div class="video"><button class="okno" data-video="${esc(v.id)}"${v.soubor ? ` data-soubor="${esc(v.soubor)}"` : ''} aria-label="${esc(t.prehraj + ': ' + (en && v.nazev_en || v.nazev))}"><img src="foto/video/${esc(v.id)}.jpg"${v.soubor ? '' : ` data-yt="${esc(v.id)}"`} alt="" loading="lazy"><svg viewBox="0 0 72 72"><path fill="#1a191ce0" d="M22 0h28l22 22v28L50 72H22L0 50V22z"/><path fill="#8fd8dc" d="M28 21v30l25-15z"/></svg></button><b>${esc(en && v.nazev_en || v.nazev)}</b>${!sekce(v.sekce) || v.sekce === stranka || v.nazev === sekce(v.sekce).nazev ? '' : `<small>${esc(txt(sekce(v.sekce), 'nazev', en))}</small>`}</div>`;
 
-  const sluzby = () => `<section class="pas deska"><div class="dva"><div><h2>${t.sluzby}</h2><ul class="sluzby"><li><h3>${t.s1}</h3><p>${t.s1p}</p><strong>${t.cena}</strong></li><li><h3>${t.s2}</h3><p>${t.s2p}</p><strong>${t.cena}</strong></li></ul></div><div><h2>${t.kontakt}</h2><p class="uvodnik">${t.napis}</p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></div></div></section>`;
+  const sluzby = (tr, H = 'h2') => {
+    const p = (o, pole) => esc(txt(o, pole, en));
+    const s = W.sluzby.length ? `<div><${H}>${p(X, 'sluzby')}</${H}><ul class="sluzby">${W.sluzby.map(x => `<li><h3>${p(x, 'nazev')}</h3>${x.popis ? `<p>${p(x, 'popis')}</p>` : ''}${x.cena ? `<strong>${p(x, 'cena')}</strong>` : ''}</li>`).join('')}</ul></div>` : '';
+    return `<section class="${tr}"><div class="dva">${s}<div><${s ? 'h2' : H}>${p(X, 'kontakt')}</${s ? 'h2' : H}><p class="uvodnik">${p(X, 'napis')}</p><a class="mail" href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a></div></div></section>`;
+  };
 
   const domu = () => {
     const dila = ['koruna-svatovaclavska', 'fab-vejce-1-a', 'maska', 'maska-kameny', 'koruna-kralovska'].map(id => O.fotky.find(f => f.id === id)).filter(Boolean);
     const mik = ['paraiba-afganistan-20240201-1', 'elbait-pakistan-20240201-2', 'opal-mexico', 'med-meritko-2a', 'topaz-muskovit-pakistan-20240201', 'elbait-afganistan-20240201-4', 'borovec-malachit-druza-1', 'apatit-maroko-20240201'].map(id => O.fotky.find(f => f.id === id)).filter(Boolean);
-    return `<section class="uvod"><div class="spektrum"><h1>${dvoji(x => x.h1)}</h1>${Object.entries(D.barvy).map(([k, b]) => `<a href="#/brousene?barva=${k}"><img src="foto/uvod/${k}.jpg" alt=""><span>${b[en ? 1 : 0]}</span></a>`).join('')}</div></section>
-    <section class="pas deska"><div class="radek"><h2>${t.nejnovejsi}</h2><a class="vic" href="#/brousene">${t.vsechny}</a></div>${mriz(brousene().slice(0, 8), 'brousene', 'ctyri')}</section>
-    <section class="pas"><div class="radek"><h2>${t.vyrobkyH}</h2><a class="vic" href="#/vyrobky">${t.vyrobkyV}</a></div><div class="dilo">${dila.map(f => karta(f, 'vyrobky').replace(/<small>.*<\/small>/, '')).join('')}</div></section>
-    <section class="pas deska"><div class="radek"><h2>${t.mikroH}</h2><a class="vic" href="#/mikro">${t.mikroV}</a></div>${mriz(mik, 'mikro', 'vysoka ctyri')}</section>
-    <section class="pas"><div class="radek"><h2>${t.nav.videa}</h2><a class="vic" href="#/videa">${t.videaV}</a></div><div class="videa">${O.videa.filter(v => !/^Video/.test(v.nazev)).slice(0, 3).map(video).join('')}</div></section>${sluzby()}`;
+    const blok = (id, obsah) => [id, tr => { const s = sekce(id); return `<section class="${tr}"><div class="radek"><h2>${esc(txt(s, 'doma', en))}</h2><a class="vic" href="#/${id}">${esc(txt(s, 'vse', en))}</a></div>${obsah()}</section>`; }];
+    const bloky = [
+      blok('brousene', () => mriz(brousene().slice(0, 8), 'brousene', 'ctyri')),
+      blok('vyrobky', () => `<div class="dilo">${dila.map(f => karta(f, 'vyrobky').replace(/<small>.*<\/small>/, '')).join('')}</div>`),
+      blok('mikro', () => mriz(mik, 'mikro', 'vysoka ctyri')),
+      blok('videa', () => `<div class="videa">${videa.filter(v => !/^Video/.test(v.nazev)).slice(0, 3).map(video).join('')}</div>`),
+      ['sluzby', sluzby]
+    ].filter(([id]) => sekce(id));
+    return `<section class="uvod"><div class="spektrum"><h1>${text(X, 'h1')}</h1>${Object.entries(D.barvy).map(([k, b]) => `<a href="#/brousene?barva=${k}"><img src="foto/uvod/${k}.jpg" alt=""><span>${b[en ? 1 : 0]}</span></a>`).join('')}</div></section>` + bloky.map(([id, h], i) => h(i % 2 ? 'pas' : 'pas deska')).join('');
   };
 
   const moznosti = (arr, akt, popis = x => x) => `<option value="">${t.vse}</option>` + arr.map(x => `<option value="${esc(x)}"${String(x) === String(akt) ? ' selected' : ''}>${esc(popis(x))}</option>`).join('');
@@ -113,26 +109,35 @@
   };
 
   const vykresli = str => {
-    const hl = `<div class="hlavicka"><h1>${t.nav[str] || ''}</h1><p class="uvodnik">${t.uvod[str] || ''}</p></div>`;
+    const s = sekce(str) || {}, hl = `<div class="hlavicka"><h1>${text(s, 'nazev')}</h1>${s.uvod ? `<p class="uvodnik">${text(s, 'uvod')}</p>` : ''}</div>`;
     let h;
     if (str === 'brousene' || str === 'mikro') h = `<section class="pas">${hl}${filtry(str === 'mikro' ? zSekce('mikro') : brousene(), str === 'brousene')}<div id="vysledek"></div></section>`;
     else if (str === 'vyrobky') { seznam = zSekce('vyrobky'); h = `<section class="pas">${hl}${mriz(seznam, str, 'velka')}</section>`; }
-    else if (str === 'nabrusy') { seznam = zSekce('nabrusy', 'ostatni'); h = `<section class="pas">${hl}${mriz(zSekce('nabrusy'), str, 'velka')}<h2 class="mezi">${t.ostatni}</h2>${mriz(zSekce('ostatni'), str, 'velka')}</section>`; }
+    else if (str === 'nabrusy') { seznam = zSekce('nabrusy', 'ostatni'); h = `<section class="pas">${hl}${mriz(zSekce('nabrusy'), str, 'velka')}<h2 class="mezi">${esc(txt(s, 'druha', en))}</h2>${mriz(zSekce('ostatni'), str, 'velka')}</section>`; }
     else if (str === 'sbirka') { seznam = zSekce('sbirka'); h = `<section class="pas">${hl}${mriz(seznam, str, 'velka')}</section>`; }
-    else if (str === 'videa') h = `<section class="pas">${hl}<div class="videa">${O.videa.map(video).join('')}</div><p class="uvodnik">${t.ytb}</p></section>`;
-    else if (str === 'sluzby') h = sluzby().replace('<h2>', '<h1>').replace('</h2>', '</h1>').replace('pas deska', 'pas samostatne');
+    else if (str === 'videa') h = `<section class="pas">${hl}<div class="videa">${videa.map(video).join('')}</div><p class="uvodnik">${t.ytb}</p></section>`;
+    else if (str === 'sluzby') h = sluzby('pas samostatne', 'h1');
+    else if (s.vlastni) {
+      seznam = zSekce(str); const vs = videa.filter(v => v.sekce === str);
+      h = `<section class="pas">${hl}${seznam.length ? mriz(seznam, str, 'velka') : ''}${vs.length ? `<div class="videa${seznam.length ? ' mezi' : ''}">${vs.map(video).join('')}</div>` : ''}</section>`;
+    }
     else h = domu();
     $('obsah').innerHTML = h;
     if ($('vysledek')) obnov();
   };
 
+  // nabídka se sbalí pod tlačítko Menu na užší obrazovce, nebo když se do řádku nevejde
+  const srovnej = () => {
+    const h = document.querySelector('.hlava'); h.classList.toggle('sbalena', innerWidth <= 1240);
+    if ($('nav').scrollWidth > $('nav').clientWidth + 4) h.classList.add('sbalena');
+  };
   const kostra = () => {
     document.documentElement.lang = jazyk;
-    $('nav').innerHTML = Object.keys(t.nav).map(k => `<a href="#/${k}"${k === stranka ? ' aria-current="page"' : ''}>${dvoji(x => x.nav[k])}</a>`).join('');
+    $('nav').innerHTML = SEKCE.map(s => `<a href="#/${esc(s.id)}"${s.id === stranka ? ' aria-current="page"' : ''}>${text(s, 'nazev')}</a>`).join('');
     $('jazyk').innerHTML = dvoji(x => x.jazyk); $('jazyk').lang = en ? 'cs' : 'en';
-    $('pata').innerHTML = `<span>Stonehunter</span><a href="mailto:${EMAIL}">${EMAIL}</a><a href="sprava/index.html?v=20261226-5">${t.sprava}</a>`;
+    $('pata').innerHTML = `<span>Stonehunter</span><a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a><a href="sprava/index.html?v=20261228-2">${t.sprava}</a>`;
     for (const [id, k] of [['d-zpet', 'zpet'], ['d-dal', 'dal'], ['d-zavri', 'zavri']]) $(id).setAttribute('aria-label', t[k]);
-    document.title = stranka !== 'domu' && t.nav[stranka] ? t.nav[stranka] + ' – Stonehunter' : 'Stonehunter';
+    document.title = sekce(stranka) ? txt(sekce(stranka), 'nazev', en) + ' – Stonehunter' : 'Stonehunter';
   };
 
   const ukaz = id => {
@@ -154,7 +159,7 @@
   const cesta = () => {
     const [c, q] = location.hash.replace(/^#\/?/, '').split('?');
     const [s, id] = c.split('/');
-    const str = t.nav[s] ? s : 'domu', nova = str !== stranka;
+    const str = sekce(s) ? s : 'domu', nova = str !== stranka;
     if (location.hash && !location.hash.startsWith('#/')) return;
     const chce = prazdny();
     for (const [k, v] of new URLSearchParams(q || '')) if (k in chce) chce[k] = v;
@@ -163,7 +168,7 @@
       stranka = str; kostra(); vykresli(str); window.scrollTo(0, 0);
       zavriMenu();
     }
-    if (id) ukaz(decodeURIComponent(id)); else { zavriDetail(); otevrenoOdsud = false; }
+    if (id && str !== 'domu') ukaz(decodeURIComponent(id)); else { zavriDetail(); otevrenoOdsud = false; }
   };
 
   // nově přidané video nemá náhled u nás, vezme se z YouTube
@@ -195,6 +200,6 @@
   let x0 = null;
   $('detail').addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
   $('detail').addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) posun(d < 0 ? 1 : -1); x0 = null; });
-  window.addEventListener('hashchange', cesta);
-  cesta();
+  window.addEventListener('hashchange', cesta); window.addEventListener('resize', srovnej); document.fonts?.ready.then(srovnej);
+  cesta(); srovnej();
 }

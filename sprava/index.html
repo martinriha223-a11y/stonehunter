@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../ikona.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../pismo/pismo.css?v=20261226-5">
-<link rel="stylesheet" href="sprava.css?v=20261226-5">
+<link rel="stylesheet" href="../pismo/pismo.css?v=20261228-2">
+<link rel="stylesheet" href="sprava.css?v=20261228-2">
 </head>
 <body>
 <header><strong>Správa webu</strong><a href="../index.html">Zpět na web</a></header>
@@ -30,22 +30,15 @@
 </main>
 
 <main id="prace" hidden>
+ <div id="bezne">
   <div class="volby">
     <label class="hlavni soubory">Přidat fotky<input id="soubory" type="file" accept="image/*" multiple></label>
     <label class="hlavni soubory">Přidat video<input id="film" type="file" accept="video/*" multiple></label>
     <button id="pridat-video">Video z YouTube</button>
+    <button id="do-nastaveni">Nastavení webu</button>
   </div>
   <p class="rada">Můžete vybrat i více souborů najednou, zmenší se samy. Video může mít asi tři minuty, delší patří na YouTube.</p>
   <section id="nove"></section>
-  <div id="lista" hidden>
-    <p id="stav" role="status"></p>
-    <button id="prerusit" hidden>Zrušit zmenšování</button>
-    <div id="ulozeni" hidden>
-      <button id="ulozit" class="hlavni">Uložit na web</button>
-      <button id="zahodit">Zahodit vše</button>
-    </div>
-  </div>
-
   <h2>Co už na webu je</h2>
   <label class="hledani">Hledat <input id="hledat" type="search" placeholder="např. citrín Bobrůvka" autocomplete="off"></label>
   <div id="seznam"></div>
@@ -61,15 +54,56 @@
     </form>
   </section>
   <p class="konec"><button id="odhlasit">Odhlásit tento počítač</button></p>
+ </div>
+
+ <div id="nastaveni" hidden>
+  <p><button id="z-nastaveni">Zpět na fotky a videa</button></p>
+  <h1>Nastavení webu</h1>
+  <p class="rada">Každou část uložíte zvlášť jejím tlačítkem. Co nevyplníte anglicky, ukáže se i na anglické verzi česky.</p>
+
+  <h2>Úvodní nadpis</h2>
+  <form id="f-nadpis"><div id="nadpis-pole" class="pole"></div><p id="nadpis-chyba" class="chyba" role="alert"></p><button class="hlavni">Uložit nadpis</button></form>
+
+  <h2>Sekce v nabídce</h2>
+  <p class="rada">Pořadí změníte šipkami. Skrytá sekce na webu není vidět, ale nic se z ní nesmaže.</p>
+  <div id="sekce"></div>
+  <p><button id="nova-sekce">Nová sekce</button></p>
+  <form id="f-sekce" hidden>
+    <h3 id="sekce-nadpis"></h3>
+    <div id="sekce-pole" class="pole"></div>
+    <p id="sekce-chyba" class="chyba" role="alert"></p>
+    <div class="volby"><button class="hlavni">Uložit sekci</button><button type="button" id="sekce-zrus">Zrušit</button></div>
+  </form>
+
+  <h2>Služby a kontakt</h2>
+  <form id="f-kontakt">
+    <div id="sluzby-pole"></div>
+    <p><button type="button" id="pridat-sluzbu">Přidat službu</button></p>
+    <div id="kontakt-pole" class="pole"></div>
+    <label>E-mail na webu<input id="email" inputmode="email" autocomplete="off"></label>
+    <p id="kontakt-chyba" class="chyba" role="alert"></p>
+    <button class="hlavni">Uložit služby a kontakt</button>
+  </form>
+ </div>
+
+  <div id="lista" hidden>
+    <p id="stav" role="status"></p>
+    <button id="prerusit" hidden>Zrušit zmenšování</button>
+    <div id="ulozeni" hidden>
+      <button id="ulozit" class="hlavni">Uložit na web</button>
+      <button id="zahodit">Zahodit vše</button>
+    </div>
+  </div>
 </main>
 
 <datalist id="dl-kameny"></datalist>
 <datalist id="dl-puvod"></datalist>
-<script src="../slovnik.js?v=20261226-5"></script>
-<script src="../spolecne.js?v=20261226-5"></script>
+<script src="../slovnik.js?v=20261228-2"></script>
+<script src="../spolecne.js?v=20261228-2"></script>
 <script src="../data/obsah.js"></script>
-<script src="video.js?v=20261226-5"></script>
-<script src="heslo.js?v=20261226-5"></script>
-<script src="sprava.js?v=20261228-1"></script>
+<script src="video.js?v=20261228-2"></script>
+<script src="heslo.js?v=20261228-2"></script>
+<script src="sprava.js?v=20261228-2"></script>
+<script src="nastaveni.js?v=20261228-2"></script>
 </body>
 </html>

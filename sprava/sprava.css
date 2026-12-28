@@ -41,3 +41,9 @@ form{display:grid;gap:18px;max-width:560px}
 .smazat{color:#a3161b;border-color:#a3161b}
 #dalsi{margin-top:18px}.konec{margin-top:64px}.konec button{font-size:17px;min-height:46px;font-weight:400}
 @media(max-width:640px){.polozka{grid-template-columns:1fr}.pole{grid-template-columns:1fr}.radek{grid-template-columns:64px 1fr}.radek img{width:64px;height:64px}.akce{grid-column:1/-1}}
+#nastaveni form{max-width:none}#nastaveni form>.hlavni,#nastaveni form>p>button{justify-self:start}
+#f-sekce{margin-top:18px;padding:20px;border:2px solid var(--ink)}#f-sekce h3{margin:0;font-size:24px}#f-sekce .volby{margin:0}#f-sekce .volby button{min-height:56px}
+#sekce .radek{grid-template-columns:1fr auto}#sekce+p{margin-top:18px}
+.sluzba{border:2px solid var(--linka);margin:0 0 18px;padding:18px}.sluzba .odebrat{color:#a3161b;border-color:#a3161b}
+.akce button:disabled{opacity:.3;cursor:default}
+@media(max-width:760px){.akce{flex-wrap:wrap}#sekce .radek{grid-template-columns:1fr}}

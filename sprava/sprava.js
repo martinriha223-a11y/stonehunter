@@ -1,9 +1,11 @@
 /* Správa: přidávání, úpravy a mazání fotek a videí.
    Každé uložení je jeden zápis do úložiště GitHub, takže se dá vrátit zpět. */
 {
-  const { esc, cislo, popisek, zapis, nacti } = window.S;
+  const { esc, cislo, popisek, web, zapis, nacti } = window.S;
   const D = window.SLOVNIK, V = window.VIDEO, H = window.HESLO, $ = id => document.getElementById(id);
-  const SEKCE = { brousene: 'Facetované kameny', mikro: 'Makro a mikro', vyrobky: 'Výrobky z kamenů', nabrusy: 'Nábrusy', ostatni: 'Ostatní brusy', sbirka: 'Sbírka' };
+  // kam jde fotku nebo video zařadit: [označení, název]; názvy a vlastní sekce spravuje Nastavení webu
+  const sekce = () => web(O).sekce.filter(s => s.id !== 'videa' && s.id !== 'sluzby').flatMap(s => { const h = s.skryta ? ' (skrytá)' : ''; return [[s.id, s.nazev + h], ...(s.druha ? [['ostatni', s.druha + h]] : [])]; });
+  const jmenoSekce = id => sekce().find(s => s[0] === id)?.[1] || '';
   const repo = 'martinriha223-a11y/stonehunter'; // kam se ukládá; heslo majitele je přístupový klíč k tomuto úložišti
   // zápisy jsou veřejné, proto bez skutečného e-mailu
   const AUTOR = { name: 'Stonehunter', email: '373955376+martinriha223-a11y@users.noreply.github.com' };
@@ -99,7 +101,7 @@
   const odebrat = p => `<button type="button" class="odebrat" data-odeber="${esc(p.klic)}">${p.uprava || p.puvodni ? 'Neupravovat' : 'Odebrat'}</button>`;
   const pole = (p, f) => {
     const i = esc(p.klic), ks = f.kameny?.length ? f.kameny : [{}], dva = ks.length > 1;
-    let h = `<label class="cela">Kam patří<select data-p="sekce" id="s-${i}">${volba(Object.entries(SEKCE), f.sekce)}</select></label>`;
+    let h = `<label class="cela">Kam patří<select data-p="sekce" id="s-${i}">${volba(sekce(), f.sekce)}</select></label>`;
     if (f.sekce === 'brousene') {
       ks.forEach((x, n) => {
         h += `<label class="cela">Název kamene${dva ? ` (${n + 1}. kámen)` : ''}<input data-p="nazev" data-n="${n}" id="n-${i}-${n}" list="dl-kameny" autocomplete="off" value="${esc(x.nazev)}" placeholder="např. Citrín"></label>
@@ -120,7 +122,7 @@
     return `${vlastni ? `<div><img src="${esc(p.nahled)}" alt=""></div>` : ''}<div class="pole${vlastni ? '' : ' siroke'}">
       ${vlastni ? '' : `<label class="cela">Odkaz na video z YouTube<input data-p="odkaz" id="o-${i}" value="${esc(p.odkaz)}" placeholder="https://youtu.be/…" autocomplete="off"></label>`}
       <label class="cela">Název videa<input data-p="vnazev" id="vn-${i}" value="${esc(f.nazev)}" autocomplete="off"></label>
-      <label>Kam patří<select data-p="vsekce" id="vs-${i}">${volba(Object.entries(SEKCE), f.sekce)}</select></label>
+      <label>Kam patří<select data-p="vsekce" id="vs-${i}">${volba(sekce(), f.sekce)}</select></label>
       <label>Anglicky (nemusíte)<input data-p="vnazev_en" id="ve-${i}" value="${esc(f.nazev_en)}" autocomplete="off"></label>
       <p class="chyba cela" role="alert"></p><div class="cela">${odebrat(p)}</div></div>`;
   };
@@ -270,6 +272,8 @@
     const nova = new Set([...hotove, ...videa].map(x => x.id));
     const popis = [hotove.length && `nové fotky ${hotove.length}`, videa.length && `nová videa ${videa.length}`, (starsi.size + stareVideo.size) && 'úprava'].filter(Boolean).join(', ');
     await pracuj(() => uloz(o => {
+      const jsou = new Set(['ostatni', ...web(o).sekce.map(s => s.id)]);
+      if ([...hotove, ...videa, ...starsi.values(), ...stareVideo.values()].some(x => !jsou.has(x.sekce))) throw V.nase('Vybranou sekci mezitím někdo smazal. Obnovte stránku a vyberte jinou.');
       o.fotky = [...hotove, ...o.fotky.filter(f => !nova.has(f.id)).map(f => starsi.get(f.id) || f)];
       o.videa = [...videa, ...o.videa.filter(v => !nova.has(v.id)).map(v => stareVideo.get(v.id) || v)];
     }, soubory, [], 'Web: ' + popis), () => { nove = []; kresliNove(); });
@@ -278,8 +282,8 @@
   /* ---------- seznam ---------- */
   const kresliSeznam = () => {
     const slova = hladke($('hledat').value).split(/\s+/).filter(Boolean);
-    const vse = [...O.fotky.map(f => { const p = popisek(f); return { typ: 'f', id: f.id, b: p.nazev, s: [p.detail, f.rok, SEKCE[f.sekce]].filter(Boolean).join(' · '), img: nahledy[f.id] || '../foto/nahled/' + f.foto }; }),
-      ...O.videa.map(v => ({ typ: 'v', id: v.id, b: v.nazev, s: 'Video · ' + SEKCE[v.sekce], yt: !v.soubor, img: nahledy[v.id] || `../foto/video/${v.id}.jpg` }))]
+    const vse = [...O.fotky.map(f => { const p = popisek(f); return { typ: 'f', id: f.id, b: p.nazev, s: [p.detail, f.rok, jmenoSekce(f.sekce)].filter(Boolean).join(' · '), img: nahledy[f.id] || '../foto/nahled/' + f.foto }; }),
+      ...O.videa.map(v => ({ typ: 'v', id: v.id, b: v.nazev, s: ['Video', jmenoSekce(v.sekce)].filter(Boolean).join(' · '), yt: !v.soubor, img: nahledy[v.id] || `../foto/video/${v.id}.jpg` }))]
       .filter(x => slova.every(w => hladke(x.b + ' ' + x.s).includes(w)));
     $('seznam').innerHTML = vse.slice(0, kolik).map(x => `<div class="radek"><img src="${esc(x.img)}"${x.yt ? ` data-yt="${esc(x.id)}"` : ''} alt="" loading="lazy"><div><b>${esc(x.b)}</b><small>${esc(x.s)}</small></div><div class="akce"><button data-uprav="${esc(x.id)}" data-typ="${x.typ}">Upravit</button><button class="smazat" data-smaz="${esc(x.id)}" data-typ="${x.typ}">Smazat</button></div></div>`).join('') || '<p>Nic takového tu není.</p>';
     $('dalsi').hidden = vse.length <= kolik;
@@ -364,6 +368,8 @@
         video ? (x.soubor ? ['video/' + x.soubor, `foto/video/${id}.jpg`] : []) : ['foto/velke/' + x.foto, 'foto/nahled/' + x.foto], 'Web: smazáno ' + id), () => { nove = nove.filter(p => p.klic !== k); kresliNove(); });
     }
   });
+  window.SPRAVA = { uloz, pracuj, hlas, hladke, slug, obsah: () => O, bezi: () => bezi, rozepsane: () => nove.length };
+
   // video přidané přes Správu nemá náhled u nás, vezme se z YouTube
   document.addEventListener('error', e => {
     const id = e.target.dataset?.yt;
