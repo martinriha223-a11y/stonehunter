@@ -1,4 +1,6 @@
-window.OBSAH = {"fotky":[{"id":"ametrin","sekce":"brousene","foto":"ametrin.webp","rok":2021,"kameny":[{"nazev":"Ametrín","puvod":"Bolívie","ct":4.5},{"nazev":"Ametrín","puvod":"Bolívie","ct":4}]},
+window.OBSAH = {"fotky":[{"id":"topaz-20261228-4puhnx","sekce":"brousene","foto":"topaz-20261228-4puhnx.webp","rok":2026,"kameny":[{"nazev":"Topaz","puvod":"Pakistán","ct":6}],"barva":"modra"},
+{"id":"topaz-20261228-zi3mw","sekce":"brousene","foto":"topaz-20261228-zi3mw.webp","rok":2026,"kameny":[{"nazev":"Topaz","puvod":"Pakistán","ct":5.5}],"barva":"modra"},
+{"id":"ametrin","sekce":"brousene","foto":"ametrin.webp","rok":2021,"kameny":[{"nazev":"Ametrín","puvod":"Bolívie","ct":4.5},{"nazev":"Ametrín","puvod":"Bolívie","ct":4}]},
 {"id":"citrin-brazilie-1","sekce":"brousene","foto":"citrin-brazilie-1.webp","rok":2021,"kameny":[{"nazev":"Citrín","puvod":"Bobrůvka","ct":14},{"nazev":"Citrín","puvod":"Bobrůvka","ct":11}]},
 {"id":"kristal-citrin","sekce":"brousene","foto":"kristal-citrin.webp","rok":2021,"kameny":[{"nazev":"Křišťál","puvod":"Madagaskar","ct":30.5},{"nazev":"Citrín","puvod":"Brazílie","ct":4.5}]},
 {"id":"kristal-madagascar-1","sekce":"brousene","foto":"kristal-madagascar-1.webp","rok":2021,"kameny":[{"nazev":"Křišťál","puvod":"Madagaskar","ct":96.5}]},
